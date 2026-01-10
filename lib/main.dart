@@ -1,25 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:quizku/screens/home_screen.dart';
 import 'package:quizku/services/supabase_service.dart';
-import 'package:quizku/config/supabase_config.dart';
 
 void main() async {
   // Pastikan binding Flutter telah diinisialisasi sebelum menjalankan aplikasi.
-  // Ini penting untuk plugin seperti sqflite.
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Initialize Supabase (optional - app works offline without it)
-  if (SupabaseConfig.enabled) {
-    try {
-      await SupabaseService.instance.initialize(
-        url: SupabaseConfig.supabaseUrl,
-        anonKey: SupabaseConfig.supabaseAnonKey,
-      );
-    } catch (e) {
-      // Supabase initialization failed - app continues in offline mode
-      print('Supabase initialization failed: $e');
-    }
-  }
+  // PERBAIKAN: Panggil initialize() tanpa parameter.
+  // SupabaseService akan membaca konfigurasi dari SupabaseConfig secara internal.
+  await SupabaseService.instance.initialize();
 
   runApp(const QuizKuApp());
 }
@@ -33,14 +22,11 @@ class QuizKuApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'QuizKu',
       theme: ThemeData(
-        // Aktifkan Material 3
         useMaterial3: true,
-        // Tentukan skema warna aplikasi dari warna dasar (seed color)
         colorScheme: ColorScheme.fromSeed(
           seedColor: Colors.blueAccent,
           brightness: Brightness.light,
         ),
-        // Kustomisasi tema lain jika diperlukan
         appBarTheme: const AppBarTheme(
           elevation: 2,
           centerTitle: true,
@@ -52,7 +38,6 @@ class QuizKuApp extends StatelessWidget {
           ),
         ),
       ),
-      // Layar utama aplikasi
       home: const HomeScreen(),
     );
   }

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+// (No explicit dart:core import)
 import 'package:flutter/material.dart';
 import '../services/database_service.dart';
 import '../services/supabase_service.dart';
@@ -136,12 +137,14 @@ class _QuizSessionScreenState extends State<QuizSessionScreen> {
   }
 
   void _startTimer() {
-    _timer = Timer.periodic(Duration(seconds: 1), (timer) {
+    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (_timeLeft > 0) {
-        setState(() {
-          _timeLeft--;
-          _elapsedTime++;
-        });
+        if (mounted) {
+          setState(() {
+            _timeLeft--;
+            _elapsedTime++;
+          });
+        }
       } else {
         _timer?.cancel();
         _finishQuiz();
@@ -156,7 +159,8 @@ class _QuizSessionScreenState extends State<QuizSessionScreen> {
     });
 
     // Auto-advance to next question after short delay
-    Future.delayed(Duration(milliseconds: 300), () {
+    Future.delayed(const Duration(milliseconds: 300), () {
+      if (!mounted) return;
       if (_currentQuestionIndex < _questions.length - 1) {
         setState(() {
           _currentQuestionIndex++;

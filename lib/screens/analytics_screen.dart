@@ -26,6 +26,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen>
   late Future<List<QuizSession>> _leaderboardFuture;
   List<QuizSession> _globalLeaderboard = [];
   bool _isLoadingGlobalLeaderboard = false;
+  bool _supabaseAvailable = false;
 
   @override
   void initState() {
@@ -47,22 +48,38 @@ class _AnalyticsScreenState extends State<AnalyticsScreen>
       _isLoadingGlobalLeaderboard = true;
     });
     try {
+      // Check Supabase connectivity first so we can show a better message
+      _supabaseAvailable = await SupabaseService.instance.checkConnection();
+
+      if (!_supabaseAvailable) {
+        setState(() {
+          _globalLeaderboard = [];
+          _isLoadingGlobalLeaderboard = false;
+        });
+        return;
+      }
       final globalData = await SupabaseService.instance.getGlobalLeaderboard();
       setState(() {
         _globalLeaderboard = globalData.map((map) {
+          // Map Supabase leaderboard data to QuizSession
+          // Supabase table structure: id (uuid), user_name (text), score (integer), created_at (timestamp)
+          // QuizSession requires more fields, so we use defaults for missing data
           return QuizSession(
-            id: map['id'] as int?,
-            quizId: map['quiz_id'] as int,
-            userName: map['user_name'] as String,
-            score: (map['score'] as num).toDouble(),
-            completedAt: DateTime.parse(map['completed_at'] as String),
-            duration: map['duration'] as int,
-            photoProfile: map['photo_profile'] as String?,
+            id: null, // UUID from Supabase is not compatible with int id
+            quizId: 0, // Not stored in simplified leaderboard table
+            userName: map['user_name'] as String? ?? 'Unknown',
+            score: ((map['score'] as num?)?.toDouble() ?? 0.0),
+            completedAt: map['created_at'] != null
+                ? DateTime.parse(map['created_at'] as String)
+                : DateTime.now(),
+            duration: 0, // Not stored in simplified leaderboard table
+            photoProfile: null, // Not stored in simplified leaderboard table
           );
         }).toList();
         _isLoadingGlobalLeaderboard = false;
       });
     } catch (e) {
+      print('Error loading global leaderboard: $e');
       setState(() {
         _isLoadingGlobalLeaderboard = false;
       });
@@ -507,19 +524,43 @@ class _AnalyticsScreenState extends State<AnalyticsScreen>
     }
 
     if (_globalLeaderboard.isEmpty) {
+      // Differentiate between 'no data' and 'no connection'
+      if (!_supabaseAvailable) {
+        return Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.cloud_off, size: 64, color: Colors.grey.shade400),
+              const SizedBox(height: 16),
+              Text(
+                'Global leaderboard unavailable',
+                style: TextStyle(color: Colors.grey.shade600),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'Connect to Supabase to enable global leaderboard',
+                style: TextStyle(fontSize: 12, color: Colors.grey.shade500),
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ),
+        );
+      }
+
       return Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.cloud_off, size: 64, color: Colors.grey.shade400),
+            Icon(Icons.emoji_events_outlined,
+                size: 64, color: Colors.grey.shade400),
             const SizedBox(height: 16),
             Text(
-              'Global leaderboard unavailable',
+              'No global leaderboard data yet',
               style: TextStyle(color: Colors.grey.shade600),
             ),
             const SizedBox(height: 8),
             Text(
-              'Connect to Supabase to enable global leaderboard',
+              'Play quizzes to upload scores to the global leaderboard',
               style: TextStyle(fontSize: 12, color: Colors.grey.shade500),
               textAlign: TextAlign.center,
             ),
@@ -791,6 +832,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen>
     }
   }
 
+  // ignore: unused_element
   Future<Map<String, List<double>>> _getScoresByCategory(
       List<QuizSession> sessions) async {
     final categoryScores = <String, List<double>>{};

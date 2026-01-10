@@ -22,6 +22,7 @@ Aplikasi Android Flutter (Dart) untuk platform Quiz & Assessment dengan arsitekt
 ![Quiz Analytics Performance](assets/screenshots/QuizAnalyticsPerformace.png.jpeg)
 ![Quiz Analytics Badges](assets/screenshots/QuizAnalyticsBadges.png.jpeg)
 ![Profil Pengguna](assets/screenshots/ProfilPengguna.jpeg)
+![Supabase](assets/screenshots/supabase.png.jpeg)
 
 
 ## Download APK/AAB
@@ -37,7 +38,7 @@ Cantumkan checksum (sha256) jika ingin verifikasi integritas.
 
 Tambahkan link video presentasi (YouTube / Google Drive) atau catat lokasi upload di KULINO:
 
-- Video Presentasi: <link_video_presentasi>
+- Video Presentasi: <https://youtu.be/ZTFz6x9_uD0?si=beWBY7DaSUSFqiWG>
 
 ## API Documentation
 
